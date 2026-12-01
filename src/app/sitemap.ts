@@ -11,6 +11,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Core static marketing pages with verified historical first-published dates
   const staticPages: MetadataRoute.Sitemap = [
+    { url: `${baseUrl}/gktm-mansa-privacy-policy`, lastModified: new Date('2026-12-01T00:00:00.000Z'), changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/gktm-mansa-delete-account`, lastModified: new Date('2026-12-01T00:00:00.000Z'), changeFrequency: 'yearly', priority: 0.3 },
     {
       url: baseUrl,
       lastModified: new Date('2026-09-07T00:00:00.000Z'),

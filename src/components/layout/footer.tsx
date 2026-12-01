@@ -141,6 +141,8 @@ export function Footer() {
                   Privacy Policy
                 </Link>
               </li>
+              <li><Link href="/gktm-mansa-privacy-policy" className="hover:text-[#122C57] transition-colors">GKTM Mansa Privacy</Link></li>
+              <li><Link href="/gktm-mansa-delete-account" className="hover:text-[#122C57] transition-colors">GKTM Mansa Account Deletion</Link></li>
             </ul>
           </div>
         </div>
