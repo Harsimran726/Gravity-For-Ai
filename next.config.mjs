@@ -16,6 +16,7 @@ const cspHeader = `
 `.replace(/\s{2,}/g, ' ').trim();
 
 const nextConfig = {
+  typescript: { tsconfigPath: 'tsconfig.build.json' },
   experimental: { serverActions: { bodySizeLimit: '10mb' } },
   reactStrictMode: true,
   poweredByHeader: false,
