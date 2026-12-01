@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2017",
+    "incremental": false
+  },
+  "include": [
+    "dynamic-city-stress.ts",
+    "location-canonical-geo-stress.ts",
+    "../../next-env.d.ts"
+  ],
+  "exclude": [
+    "../../node_modules",
+    "../../pg_local"
+  ]
+}

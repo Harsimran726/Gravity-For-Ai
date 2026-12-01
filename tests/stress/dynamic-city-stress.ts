@@ -78,7 +78,7 @@ async function executeCityStressSuite() {
 
   for (const [slug, expected] of Object.entries(expectedCityCoords)) {
     await runTest('COORDINATE_INTEGRITY', `Dynamic city ${slug} coordinates, region, and placename precision`, async () => {
-      const meta = generateMetadata({ params: { city: slug } });
+      const meta = await generateMetadata({ params: Promise.resolve({ city: slug }) });
       assert(!!meta, `Metadata for ${slug} must be returned`);
       const other = meta.other as Record<string, string> | undefined;
       assert(!!other, `Metadata.other for ${slug} must exist`);
@@ -116,7 +116,7 @@ async function executeCityStressSuite() {
   // -------------------------------------------------------------
   for (const slug of Object.keys(CITIES_DATA)) {
     await runTest('CANONICAL_OG', `Dynamic city ${slug} canonical and OG tags`, async () => {
-      const meta = generateMetadata({ params: { city: slug } });
+      const meta = await generateMetadata({ params: Promise.resolve({ city: slug }) });
       const expectedCanonical = `https://gravityforai.com/locations/${slug}`;
       const canonical = meta.alternates?.canonical as string | undefined;
       assertEqual(canonical, expectedCanonical, `${slug} canonical URL`);
@@ -155,7 +155,7 @@ async function executeCityStressSuite() {
     await runTest('NEGATIVE_SLUGS', `Safe fallback on ${label} (slug="${slug}")`, async () => {
       let meta: any;
       try {
-        meta = generateMetadata({ params: { city: slug } });
+        meta = await generateMetadata({ params: Promise.resolve({ city: slug }) });
       } catch (err: any) {
         throw new Error(`generateMetadata threw an unhandled exception for slug "${slug}": ${err.message}`);
       }
@@ -176,7 +176,7 @@ async function executeCityStressSuite() {
       let meta: any;
       let errorThrown = false;
       try {
-        meta = generateMetadata({ params: { city: prop } });
+        meta = await generateMetadata({ params: Promise.resolve({ city: prop }) });
       } catch (err) {
         errorThrown = true;
       }
@@ -207,7 +207,7 @@ async function executeCityStressSuite() {
     await runTest('DEFENSIVE_TYPES', `Handling of ${label}`, async () => {
       let meta: any;
       try {
-        meta = generateMetadata({ params });
+        meta = await generateMetadata({ params: Promise.resolve(params) });
       } catch (err: any) {
         throw new Error(`generateMetadata threw on ${label}: ${err.message}`);
       }
@@ -261,7 +261,7 @@ async function executeCityStressSuite() {
   // -------------------------------------------------------------
   for (const slug of Object.keys(CITIES_DATA)) {
     await runTest('PAGE_COMPONENT', `CityPage component generates valid JSX and LD-JSON for ${slug}`, async () => {
-      const jsx = CityPage({ params: { city: slug } });
+      const jsx = await CityPage({ params: Promise.resolve({ city: slug }) });
       assert(!!jsx, `CityPage must return JSX for ${slug}`);
     });
   }
@@ -269,9 +269,9 @@ async function executeCityStressSuite() {
   await runTest('PAGE_COMPONENT', `CityPage component triggers notFound() for invalid city`, async () => {
     let notFoundTriggered = false;
     try {
-      CityPage({ params: { city: 'non-existent-city' } });
+      await CityPage({ params: Promise.resolve({ city: 'non-existent-city' }) });
     } catch (e: any) {
-      if (e?.digest?.startsWith('NEXT_NOT_FOUND') || e?.message?.includes('NEXT_NOT_FOUND')) {
+      if (e?.digest === 'NEXT_HTTP_ERROR_FALLBACK;404' || e?.digest?.startsWith('NEXT_NOT_FOUND') || e?.message?.includes('NEXT_NOT_FOUND')) {
         notFoundTriggered = true;
       } else {
         throw e;

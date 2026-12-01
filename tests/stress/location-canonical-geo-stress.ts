@@ -49,7 +49,7 @@ async function loadSitemap() {
 
 async function loadDynamicCityMetadata(city: string) {
   const mod = await import('@/app/locations/[city]/page');
-  return mod.generateMetadata({ params: { city } });
+  return mod.generateMetadata({ params: Promise.resolve({ city }) });
 }
 
 async function loadStaticLocationMetadata(slug: string) {
@@ -136,7 +136,7 @@ async function main() {
   for (const nicheKey of Object.keys(NICHE_LANDING_PAGES)) {
     await runTest('CANONICAL_LP_NICHES', `Niche LP /lp/${nicheKey} has strictly valid canonical`, async () => {
       const mod = await import('@/app/lp/[niche]/page');
-      const meta = mod.generateMetadata({ params: { niche: nicheKey } });
+      const meta = await mod.generateMetadata({ params: Promise.resolve({ niche: nicheKey }) });
       const canonical = String(meta.alternates?.canonical || '');
       assert(typeof canonical === 'string' && canonical.length > 0, `Canonical must be non-empty string for lp/${nicheKey}`);
       const expectedUrl = `https://gravityforai.com/lp/${nicheKey}`;
