@@ -309,7 +309,7 @@ export default function NewBlogPostPage() {
               <Sparkles className="w-4 h-4 text-[#C99A44]" />
               <span>Google SERP Preview</span>
             </div>
-            
+
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-[11px]">
                 <div className="w-5 h-5 rounded-full bg-[#F7F5F0] border border-[#E4E2DC] flex items-center justify-center font-serif text-[#122C57] font-bold">G</div>

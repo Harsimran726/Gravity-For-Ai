@@ -26,6 +26,6 @@ This is a source, dependency and targeted endpoint review, not a certification t
 
 ## Validation
 
-Initial production build passed before the framework upgrade. The updated application source type-checks. Security and voice-analytics regression tests: 25 passing tests (11 security, 14 analytics). The final production lockfile audit reports zero known production dependency vulnerabilities. Final upgraded-build validation is running in Vercel because the local Windows native compiler download stalled. Authenticated owner sign-in and real provider deliveries have not been exercised.
+Initial production build passed before the framework upgrade. The updated application source type-checks. Security and voice-analytics regression tests: 25 passing tests (11 security, 14 analytics). The final production lockfile audit reports zero known production or development dependency vulnerabilities. Final upgraded-build validation is running in Vercel because the local Windows native compiler download stalled. Authenticated owner sign-in and real provider deliveries have not been exercised.
 
 A scan compared eight local configured secret values against source, public assets and the first browser build, with no matches. This does not cover unknown credentials or historical artifacts.
