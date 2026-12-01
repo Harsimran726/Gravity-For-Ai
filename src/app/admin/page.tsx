@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-access';
 import * as React from 'react';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
@@ -20,6 +21,7 @@ import { RequestIndexingCard } from './request-indexing-card';
 export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboardPage() {
+  await requireAdminPage(['ADMIN', 'EDITOR', 'VIEWER']);
   let upcomingBookings: Array<{
     id: string;
     name: string;

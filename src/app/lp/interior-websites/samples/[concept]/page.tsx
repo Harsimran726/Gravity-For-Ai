@@ -11,7 +11,8 @@ const concepts = {
 type Slug = keyof typeof concepts;
 export function generateStaticParams(){return Object.keys(concepts).map(concept=>({concept}));}
 export const metadata: Metadata = {title:'Website design concept',robots:{index:false,follow:false}};
-export default function ConceptPage({params}:{params:{concept:string}}){
+export default async function ConceptPage({ params: requestParams }: { params: Promise<{concept:string}> }) {
+  const params = await requestParams;
  const c=concepts[params.concept as Slug];if(!c)notFound();
  const isRenovation=params.concept==='renovation-house';
  const isKitchen=params.concept==='kitchen-atelier';

@@ -46,7 +46,8 @@ const CITY_GEO_DATA: Record<string, { region: string; placename: string; icbm: s
   },
 };
 
-export function generateMetadata({ params }: { params: { city: string } }): Metadata {
+export async function generateMetadata({ params: requestParams }: { params: Promise<{ city: string }> }): Promise<Metadata> {
+  const params = await requestParams;
   const city = CITIES_DATA[params.city];
   if (!city) return { title: 'Location Not Found | Gravity For AI' };
 
@@ -73,7 +74,8 @@ export function generateMetadata({ params }: { params: { city: string } }): Meta
   };
 }
 
-export default function CityPage({ params }: { params: { city: string } }) {
+export default async function CityPage({ params: requestParams }: { params: Promise<{ city: string }> }) {
+  const params = await requestParams;
   const city = CITIES_DATA[params.city];
   if (!city) {
     notFound();

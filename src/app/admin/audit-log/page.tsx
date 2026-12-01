@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-access';
 import * as React from 'react';
 import { Card } from '@/components/ui/card';
 import { prisma } from '@/lib/prisma';
@@ -7,6 +8,7 @@ import { ShieldCheck, Inbox } from 'lucide-react';
 export const dynamic = 'force-dynamic';
 
 export default async function AdminAuditLogPage() {
+  await requireAdminPage(['ADMIN']);
   let auditLogs: Array<{
     id: string;
     timestamp: Date;

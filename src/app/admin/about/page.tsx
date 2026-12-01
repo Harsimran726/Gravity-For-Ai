@@ -1,9 +1,11 @@
+import { requireAdminPage } from '@/lib/admin-access';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getAdminSession } from '@/lib/auth';
 import { getFounderPhoto } from '@/lib/founder-photo';
 import { FounderPhotoEditor } from './photo-editor';
 export default async function AboutSettingsPage() {
+  await requireAdminPage(['ADMIN']);
  const session=await getAdminSession();
  if(!session) redirect('/admin/login');
  if(session.role!=='ADMIN') redirect('/admin');

@@ -1,5 +1,6 @@
 'use server';
 
+import { getAdminSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
 
@@ -13,9 +14,7 @@ export async function getBookingSettingsAction() {
     }
     let settings = await prisma.siteSettings.findFirst();
     if (!settings) {
-      settings = await prisma.siteSettings.create({
-        data: {},
-      });
+      return { bookingTimeSlots: ['10:00 AM', '11:30 AM', '02:00 PM', '03:30 PM', '05:00 PM'], customDateSlots: {} };
     }
     return {
       bookingTimeSlots: settings.bookingTimeSlots,
@@ -31,6 +30,8 @@ export async function getBookingSettingsAction() {
 }
 
 export async function updateBookingTimeSlotsAction(newTimeSlots: string[]) {
+  const session = await getAdminSession();
+  if (!session || !['ADMIN', 'EDITOR'].includes(session.role)) return { success: false };
   try {
     let settings = await prisma.siteSettings.findFirst();
     if (!settings) {
@@ -51,6 +52,8 @@ export async function updateBookingTimeSlotsAction(newTimeSlots: string[]) {
 }
 
 export async function updateCustomDateSlotsAction(dateString: string, slots: string[]) {
+  const session = await getAdminSession();
+  if (!session || !['ADMIN', 'EDITOR'].includes(session.role)) return { success: false };
   try {
     let settings = await prisma.siteSettings.findFirst();
     if (!settings) {

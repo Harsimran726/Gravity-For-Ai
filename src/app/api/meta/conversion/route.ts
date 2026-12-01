@@ -68,14 +68,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: response.success,
       delivered_to_meta: response.success,
-      meta_response: response.result || null,
-      error: response.error || null,
-      sent_payload: payload,
+      error: response.success ? null : 'Tracking request failed',
     });
   } catch (error: any) {
-    console.error('[API /api/meta/conversion] Error processing event:', error);
+    console.error('[API /api/meta/conversion] Request failed');
     return NextResponse.json(
-      { error: error.message || 'Internal server error processing Meta conversion event.' },
+      { error: 'Tracking request failed' },
       { status: 500 }
     );
   }

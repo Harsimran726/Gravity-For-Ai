@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-access';
 import * as React from 'react';
 import Link from 'next/link';
 import { BLOG_POSTS_SEED } from '@/data/blog-seed-data';
@@ -9,7 +10,9 @@ import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminBlogListPage({ searchParams }: { searchParams: { view?: string } }) {
+export default async function AdminBlogListPage({ searchParams: requestParams }: { searchParams: Promise<{ view?: string }> }) {
+  const searchParams = await requestParams;
+  await requireAdminPage(['ADMIN', 'EDITOR', 'VIEWER']);
   const trash = searchParams.view === 'trash';
   const dbPosts = await prisma.blogPost.findMany({
     where: { status: trash ? 'ARCHIVED' : { not: 'ARCHIVED' } },

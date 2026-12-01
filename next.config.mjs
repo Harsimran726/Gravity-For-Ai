@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const cspHeader = `
   default-src 'self';
-  script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://cdn.ampproject.org https://connect.facebook.net https://checkout.razorpay.com;
+  script-src 'self' 'unsafe-inline' ${process.env.NODE_ENV === 'development' ? "'unsafe-eval'" : ''} https://www.googletagmanager.com https://cdn.ampproject.org https://connect.facebook.net https://checkout.razorpay.com;
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
   img-src 'self' blob: data: https://*.public.blob.vercel-storage.com https://github.com https://avatars.githubusercontent.com https://gravityforai.com https://www.google-analytics.com https://www.facebook.com https://connect.facebook.net;
   connect-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://vercel.com/api/blob https://vercel.com/api/blob/ https://blob.vercel-storage.com https://*.blob.vercel-storage.com https://graph.facebook.com https://www.facebook.com https://www.google-analytics.com https://www.googletagmanager.com;
@@ -18,13 +18,14 @@ const cspHeader = `
 const nextConfig = {
   experimental: { serverActions: { bodySizeLimit: '10mb' } },
   reactStrictMode: true,
+  poweredByHeader: false,
   images: {
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**',
-      },
+      { protocol: 'https', hostname: 'gravityforai.com' },
+      { protocol: 'https', hostname: '*.public.blob.vercel-storage.com' },
+      { protocol: 'https', hostname: 'avatars.githubusercontent.com' },
+      { protocol: 'https', hostname: 'github.com' },
     ],
   },
   async redirects() {
@@ -120,6 +121,8 @@ const nextConfig = {
       {
         source: '/api/:path*',
         headers: [
+          { key: 'Cache-Control', value: 'private, no-store' },
+          { key: 'Referrer-Policy', value: 'no-referrer' },
           {
             key: 'X-Robots-Tag',
             value: 'noindex, nofollow, noarchive, nosnippet',

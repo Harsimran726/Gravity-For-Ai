@@ -41,7 +41,8 @@ function LoginButton() {
 function LoginFormContent() {
   const [state, formAction] = useFormState(loginAdminAction, initialState);
   const searchParams = useSearchParams();
-  const redirectPath = searchParams.get('redirect') || '/admin';
+  const requestedPath = searchParams.get('redirect') || '/admin';
+  const redirectPath = /^\/admin(?:\/[a-zA-Z0-9_/-]*)?$/.test(requestedPath) && !requestedPath.startsWith('/admin/login') ? requestedPath : '/admin';
   const [redirecting, setRedirecting] = React.useState(false);
 
   React.useEffect(() => {

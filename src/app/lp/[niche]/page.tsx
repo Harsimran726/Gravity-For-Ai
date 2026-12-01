@@ -17,7 +17,8 @@ export function generateStaticParams() {
   }));
 }
 
-export function generateMetadata({ params }: { params: { niche: string } }): Metadata {
+export async function generateMetadata({ params: requestParams }: { params: Promise<{ niche: string }> }): Promise<Metadata> {
+  const params = await requestParams;
   const data = NICHE_LANDING_PAGES[params.niche];
   if (!data) return { title: 'Page Not Found | Gravity For AI' };
 
@@ -35,7 +36,8 @@ export function generateMetadata({ params }: { params: { niche: string } }): Met
   };
 }
 
-export default function NicheLandingPage({ params }: { params: { niche: string } }) {
+export default async function NicheLandingPage({ params: requestParams }: { params: Promise<{ niche: string }> }) {
+  const params = await requestParams;
   const data = NICHE_LANDING_PAGES[params.niche];
   if (!data) {
     notFound();

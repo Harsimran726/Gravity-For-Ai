@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-access';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getAdminSession } from '@/lib/auth';
@@ -8,6 +9,7 @@ export const dynamic = 'force-dynamic';
 type Enrolment = { amount: number; id: string; name: string; email: string; phone: string; group_consent: boolean; status: string; paid_at: Date | null; confirmation_sent_at: Date | null };
 
 export default async function WorkshopAdminPage() {
+  await requireAdminPage(['ADMIN']);
   const session = await getAdminSession();
   if (session?.role !== 'ADMIN') redirect('/admin');
   let rows: Enrolment[] = [];

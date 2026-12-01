@@ -20,7 +20,8 @@ import {publicAuthorSelect,cleanPublicBio,socialUrl,avatarUrl} from '@/lib/publi
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata({ params: requestParams }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await requestParams;
   const dbPost = await prisma.blogPost.findUnique({ where: { slug: params.slug }, include: { author: {select: publicAuthorSelect} } });
   
   if (dbPost && dbPost.status === 'PUBLISHED') {
@@ -63,7 +64,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
-export default async function BlogPostPage({ params }: { params: { slug: string } }) {
+export default async function BlogPostPage({ params: requestParams }: { params: Promise<{ slug: string }> }) {
+  const params = await requestParams;
   let dbPost = await prisma.blogPost.findUnique({ 
     where: { slug: params.slug },
     include: { author: {select: publicAuthorSelect}, category: true, faqs: true }

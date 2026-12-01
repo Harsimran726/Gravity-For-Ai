@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-access';
 import * as React from 'react';
 import { prisma } from '@/lib/prisma';
 import AdminLeadsClient from './leads-client';
@@ -6,6 +7,7 @@ import AdminLeadsClient from './leads-client';
 export const dynamic = 'force-dynamic';
 
 export default async function AdminLeadsPage() {
+  await requireAdminPage(['ADMIN', 'EDITOR', 'VIEWER']);
   let leads: Array<{
     id: string;
     name: string;

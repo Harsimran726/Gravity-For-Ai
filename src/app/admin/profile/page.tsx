@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-access';
 import {redirect} from 'next/navigation';
 import {getAdminSession} from '@/lib/auth';
 import {prisma} from '@/lib/prisma';
@@ -5,6 +6,7 @@ import {publicAuthorSelect,cleanPublicBio} from '@/lib/public-author';
 import {ProfileForm} from './profile-form';
 export const dynamic='force-dynamic';
 export default async function ProfilePage(){
+  await requireAdminPage(['ADMIN', 'EDITOR', 'VIEWER']);
  const session=await getAdminSession();if(!session)redirect('/admin/login');
  const user=await prisma.user.findUnique({where:{id:session.id},select:publicAuthorSelect});
  if(!user)redirect('/admin/login');

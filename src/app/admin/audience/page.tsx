@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-access';
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {getAdminSession} from '@/lib/auth';
@@ -5,7 +6,9 @@ import {prisma} from '@/lib/prisma';
 import {cleanAudience} from '@/lib/audience';
 export const dynamic='force-dynamic';
 type Visit={id:string;visitor_id:string;session_id:string;path:string;source:string;medium:string;campaign:string|null;term:string|null;ip:string|null;device:string;country:string|null;region:string|null;city:string|null;created_at:Date;active_seconds:number};
-export default async function AudiencePage({searchParams}:{searchParams:{days?:string;page?:string}}){
+export default async function AudiencePage({ searchParams: requestParams }: { searchParams: Promise<{days?:string;page?:string}> }) {
+  const searchParams = await requestParams;
+  await requireAdminPage(['ADMIN']);
  const auth=await getAdminSession();if(!auth)redirect('/admin/login');if(auth.role!=='ADMIN')redirect('/admin');
  const days=[1,7,30].includes(Number(searchParams.days))?Number(searchParams.days):7;
  const page=Math.max(1,Math.min(10000,Math.floor(Number(searchParams.page)||1)));const since=new Date(Date.now()-days*86400000);

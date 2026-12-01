@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
-    "@vercel/blob": "^2.8.2",
+    "@vercel/blob": "^2.4.0",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
     "firebase-admin": "14.5.0",
@@ -26,16 +26,16 @@
     "imapflow": "^2.4.0",
     "libphonenumber-js": "^1.13.14",
     "lucide-react": "^0.460.0",
-    "next": "^14.2.18",
-    "nodemailer": "^9.1.0",
+    "next": "^15.5.29",
+    "nodemailer": "^10.6.2",
     "razorpay": "^2.9.8",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
     "tailwind-merge": "^2.5.4",
-    "xlsx": "^0.18.5",
-    "zod": "^3.23.8"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.20",
@@ -47,9 +47,9 @@
     "@types/react-dom": "^18.3.1",
     "autoprefixer": "^10.4.20",
     "eslint": "^8.57.1",
-    "eslint-config-next": "^14.2.18",
+    "eslint-config-next": "^15.5.29",
     "pg": "^8.23.0",
-    "postcss": "^8.4.49",
+    "postcss": "^8.5.26",
     "prisma": "^5.22.0",
     "tailwindcss": "^3.4.15",
     "typescript": "^5.6.3"
@@ -57,6 +57,19 @@
   "overrides": {
     "jwks-rsa": {
       "jose": "5.10.0"
-    }
+    },
+    "gaxios": {
+      "uuid": "^11.1.1"
+    },
+    "rimraf@>=5": {
+      "glob": {
+        ".": "^14.0.6",
+        "minimatch": "^11.0.1"
+      }
+    },
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "^6.1.5"
+    },
+    "postcss": "$postcss"
   }
 }

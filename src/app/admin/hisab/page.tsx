@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-access';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getAdminSession } from '@/lib/auth';
@@ -10,7 +11,9 @@ const date = (value: string | Date | null) => value ? new Date(value).toLocaleSt
 type Payment = {order_id: string; uid: string; email: string | null; name: string | null; plan_id: string; amount: number; refunded_amount: number; status: string; payment_id: string | null; created_at: Date; paid_at: Date | null};
 type User = {uid: string; email: string | null; name: string | null; created_at: Date; expires_at: Date | null; firestore_synced_at: Date | null};
 
-export default async function HisabPage({searchParams}: {searchParams: {page?: string}}) {
+export default async function HisabPage({ searchParams: requestParams }: { searchParams: Promise<{page?: string}> }) {
+  const searchParams = await requestParams;
+  await requireAdminPage(['ADMIN']);
   if ((await getAdminSession())?.role !== 'ADMIN') redirect('/admin');
   const page = Math.min(100000, Math.max(1, Number.parseInt(searchParams.page || '1', 10) || 1));
   let data;

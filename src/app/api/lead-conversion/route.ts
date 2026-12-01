@@ -31,8 +31,9 @@ export async function POST(request: NextRequest) {
 
     const accessToken =
       process.env.META_ACCESS_TOKEN ||
-      process.env.META_CONVERSIONS_API_TOKEN ||
-      'EAAZA5r25sJFMBSiiCZC8kaZBlQYbokuF7kuw7JBzMjEzfANGPZBKdjeAlQTNVjGDG8eyhkyosdDTZA4IfZCOl2Fjv5p3Own2ZCTw1OFIytGrmVCGcno0sYP1Ev3sdPYKf0JAVZAfuook5oWtmgb7RIQJa3LqzAcBgGFuTZCvZC6pwc2ZBjSp5ITecVkrZA8nJO9nEiOpQwZDZD';
+      process.env.META_CONVERSIONS_API_TOKEN;
+
+    if (!accessToken) return NextResponse.json({ error: 'Tracking unavailable' }, { status: 503 });
 
     const normalizedPhone = phone ? normalizePhone(phone) : '';
 
@@ -64,18 +65,17 @@ export async function POST(request: NextRequest) {
     }
 
     const res = await fetch(
-      `https://graph.facebook.com/v19.0/${pixelId}/events?access_token=${encodeURIComponent(accessToken)}`,
+      `https://graph.facebook.com/v19.0/${pixelId}/events`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
         body: JSON.stringify(payload),
       }
     );
 
-    const result = await res.json();
-    return NextResponse.json(result);
+    return NextResponse.json({ success: res.ok }, { status: res.ok ? 200 : 502 });
   } catch (err: any) {
-    console.error('[API /api/lead-conversion] Error:', err);
-    return NextResponse.json({ error: err.message || 'Internal error' }, { status: 500 });
+    console.error('[API /api/lead-conversion] Request failed');
+    return NextResponse.json({ error: 'Tracking request failed' }, { status: 500 });
   }
 }

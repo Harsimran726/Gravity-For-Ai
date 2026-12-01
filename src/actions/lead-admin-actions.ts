@@ -1,5 +1,6 @@
 'use server';
 
+import { getAdminSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
 
@@ -7,6 +8,8 @@ export async function updateLeadStatusAction(
   leadId: string,
   newStatus: string
 ): Promise<{ success: boolean; message: string }> {
+  const session = await getAdminSession();
+  if (!session || !['ADMIN', 'EDITOR'].includes(session.role)) return { success: false, message: 'Unauthorized' };
   if (!leadId || !newStatus) {
     return { success: false, message: 'Invalid lead ID or status.' };
   }

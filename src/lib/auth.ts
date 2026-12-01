@@ -41,7 +41,9 @@ export function signSession(sessionData: AdminSession): string {
 export function verifySession(cookieValue: string): AdminSession | null {
   try {
     const secret = getSessionSecret();
-    const [payload, signature] = cookieValue.split('.');
+    const parts = cookieValue.split('.');
+    if (parts.length !== 2) return null;
+    const [payload, signature] = parts;
 
     if (!payload || !signature) return null;
 
@@ -64,7 +66,7 @@ export function verifySession(cookieValue: string): AdminSession | null {
       Buffer.from(payload, 'base64url').toString('utf-8')
     );
     const age=Date.now()-Date.parse(sessionData.loginTime);
-    if(!Number.isFinite(age)||age<0||age>7*24*60*60*1000||!sessionData.id||!sessionData.email||!['ADMIN','EDITOR','VIEWER'].includes(sessionData.role))return null;
+    if(!Number.isFinite(age)||age<0||age>=8*60*60*1000||!sessionData.id||!sessionData.email||!['ADMIN','EDITOR','VIEWER'].includes(sessionData.role))return null;
     return sessionData;
   } catch {
     return null;
@@ -74,7 +76,7 @@ export function verifySession(cookieValue: string): AdminSession | null {
 // --- Read Current Session (Server-side) ---
 
 export async function getAdminSession(): Promise<AdminSession | null> {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const sessionCookie = cookieStore.get(ADMIN_COOKIE_NAME);
 
   if (!sessionCookie?.value) {
@@ -85,7 +87,11 @@ export async function getAdminSession(): Promise<AdminSession | null> {
   if(!session)return null;
   try {
     const user=await prisma.user.findUnique({where:{id:session.id},select:{id:true,email:true,name:true,role:true,passwordHash:true}});
-    if(!user || user.email!==session.email || user.passwordHash.startsWith('INVITE:'))return null;
+    if(!user || user.email!==session.email || user.passwordHash.startsWith('INVITE:') || session.credentialVersion !== credentialVersion(user.passwordHash))return null;
     return {...session,name:user.name||'Team Member',role:user.role};
   }catch{return null;}
+}
+
+export function credentialVersion(passwordHash: string): string {
+  return crypto.createHmac('sha256', getSessionSecret()).update(passwordHash).digest('hex');
 }

@@ -18,7 +18,8 @@ export function generateStaticParams() {
   }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+export async function generateMetadata({ params: requestParams }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await requestParams;
   const study = CASE_STUDIES.find((s) => s.slug === params.slug);
   if (!study) return { title: 'Case Study Not Found | Gravity For AI' };
 
@@ -36,7 +37,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function CaseStudyDetailPage({ params }: { params: { slug: string } }) {
+export default async function CaseStudyDetailPage({ params: requestParams }: { params: Promise<{ slug: string }> }) {
+  const params = await requestParams;
   const study = CASE_STUDIES.find((s) => s.slug === params.slug);
   if (!study) {
     notFound();

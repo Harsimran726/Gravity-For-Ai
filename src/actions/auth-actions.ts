@@ -1,14 +1,15 @@
 'use server';
 
 import { z } from 'zod';
+import { reserveLoginAttempt } from '@/lib/login-throttle';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
-import { ADMIN_COOKIE_NAME, verifyPassword, signSession, type AdminSession } from '@/lib/auth';
+import { credentialVersion, ADMIN_COOKIE_NAME, verifyPassword, signSession, type AdminSession } from '@/lib/auth';
 
 const LoginSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  email: z.string().max(320).email('Please enter a valid email address'),
+  password: z.string().min(6, 'Password must be at least 6 characters').max(1024),
 });
 
 export type LoginState = {
@@ -48,6 +49,7 @@ export async function loginAdminAction(
   const password = rawPassword;
 
   let authenticatedUser: {
+    credentialVersion: string;
     id: string;
     name: string;
     email: string;
@@ -56,6 +58,7 @@ export async function loginAdminAction(
 
   // 2. Authenticate against the saved account without masking a database outage.
   try {
+    if (!await reserveLoginAttempt(email)) return { success: false, message: 'Too many sign-in attempts. Try again in 15 minutes.' };
     const dbUser = await prisma.user.findUnique({
       where: { email },
     });
@@ -69,6 +72,7 @@ export async function loginAdminAction(
 
       if (isMatch && isActivated) {
         authenticatedUser = {
+          credentialVersion: credentialVersion(dbUser.passwordHash),
           id: dbUser.id,
           name: dbUser.name || 'Team Member',
           email: dbUser.email,
@@ -100,23 +104,24 @@ export async function loginAdminAction(
 
   // 5. Create HMAC-signed session cookie (edge and server safe)
   const sessionData: AdminSession = {
+    credentialVersion: authenticatedUser.credentialVersion,
     id: authenticatedUser.id,
     name: authenticatedUser.name,
     email: authenticatedUser.email,
     role: authenticatedUser.role,
-    twoFAVerified: true,
+    twoFAVerified: false,
     loginTime: new Date().toISOString(),
   };
 
   const signedCookie = signSession(sessionData);
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   cookieStore.set(ADMIN_COOKIE_NAME, signedCookie, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: 'strict',
     path: '/',
-    maxAge: 60 * 60 * 24 * 7, // 7 days
+    maxAge: 60 * 60 * 8, // 8 hours
   });
 
   // 6. Non-blocking audit log
@@ -140,7 +145,7 @@ export async function loginAdminAction(
 }
 
 export async function logoutAdminAction() {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   cookieStore.delete(ADMIN_COOKIE_NAME);
   redirect('/admin/login');
 }

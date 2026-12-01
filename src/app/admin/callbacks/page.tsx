@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-access';
 import {redirect} from 'next/navigation';
 import Link from 'next/link';
 import {PhoneCall,CheckCircle2,Clock3,Mail,AlertTriangle,ArrowUpRight,Globe2,MessageSquareText} from 'lucide-react';
@@ -13,7 +14,9 @@ export const maxDuration=120;
 const stamp=(date:Date|null)=>date?date.toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'}):'Pending';
 const label=(s:string)=>s.replaceAll('_',' ').toLowerCase().replace(/^./,c=>c.toUpperCase());
 function Badge({value}:{value:string}){const color=['CONNECTED','CHECKED','SENT'].includes(value)?'bg-emerald-50 text-emerald-800 border-emerald-200':['REVIEW','UNKNOWN','REJECTED','FAILED','BLOCKED','EXPIRED'].includes(value)?'bg-amber-50 text-amber-900 border-amber-200':'bg-slate-50 text-slate-600 border-slate-200';return <span className={'inline-flex rounded-full border px-3 py-1 text-xs font-semibold '+color}>{value==='SENT'?'Email accepted':label(value)}</span>;}
-export default async function CallbacksPage({searchParams:p}:{searchParams:{source?:string;status?:string;page?:string;q?:string;recap?:string}}){
+export default async function CallbacksPage({ searchParams: requestParams }: { searchParams: Promise<{source?:string;status?:string;page?:string;q?:string;recap?:string}> }) {
+  const p = await requestParams;
+  await requireAdminPage(['ADMIN']);
  const session=await getAdminSession();if(!session)redirect('/admin/login');if(session.role!=='ADMIN')redirect('/admin');
  const config=callbackConfiguration();
  const source=['BOOKING','CONTACT'].includes(p.source||'')?p.source:undefined;

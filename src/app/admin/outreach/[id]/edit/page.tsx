@@ -1,10 +1,13 @@
+import { requireAdminPage } from '@/lib/admin-access';
 import { notFound, redirect } from 'next/navigation';
 import { getAdminSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { readSequence, resolveSteps, type SequenceConfig } from '@/lib/outreach-sequence';
 import { CampaignEditor } from './campaign-editor';
 export const dynamic = 'force-dynamic';
-export default async function Page({params}:{params:{id:string}}) {
+export default async function Page({ params: requestParams }: { params: Promise<{id:string}> }) {
+  const params = await requestParams;
+  await requireAdminPage(['ADMIN']);
   const session=await getAdminSession();
   if(!session) redirect('/admin/login');
   if(session.role!=='ADMIN') redirect('/admin');

@@ -18,7 +18,8 @@ export function generateStaticParams() {
   }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+export async function generateMetadata({ params: requestParams }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await requestParams;
   const service = SERVICES_DATA[params.slug];
   if (!service) return { title: 'Service Not Found | Gravity For AI' };
 
@@ -36,7 +37,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function ServicePage({ params }: { params: { slug: string } }) {
+export default async function ServicePage({ params: requestParams }: { params: Promise<{ slug: string }> }) {
+  const params = await requestParams;
   const service = SERVICES_DATA[params.slug];
   if (!service) {
     notFound();

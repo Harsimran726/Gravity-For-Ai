@@ -29,9 +29,9 @@ export const CallbackResult=z.object({
   duration:z.number().min(0).max(86400).nullable().optional(),
   interaction_id:z.string().max(300).nullable().optional(),
   failure_reason:z.string().max(2000).nullable().optional(),
-  final_agent_variables:z.record(z.unknown()).nullable().optional(),
+  final_agent_variables:z.record(z.string(),z.unknown()).nullable().optional(),
   interaction_transcript:z.array(z.object({role:z.enum(['agent','user']),en_text:z.string().max(10000)})).max(500).nullable().optional(),
-  webhook_config:z.object({metadata:z.object({lead_id:z.string(),callback_id:z.string()}).passthrough().nullable().optional()}).passthrough().nullable().optional(),
+  webhook_config:z.object({metadata:z.object({lead_id:z.string(),callback_id:z.string(),callback_token:z.string().max(100).optional()}).passthrough().nullable().optional()}).passthrough().nullable().optional(),
 });
 export function callbackPayload(call:{id:string;leadId:string;phone:string|null;source:string},lead:{name:string;email?:string|null;businessName:string|null;serviceInterest:string|null;message:string|null},token:string){
   const route=callbackRoute(call.phone);
@@ -46,7 +46,7 @@ export function callbackPayload(call:{id:string;leadId:string;phone:string|null;
       app_overrides:{initial_bot_message:'Hello, may I speak with '+lead.name.slice(0,100)+'? I am the AI assistant from Gravity For AI, calling about your '+(call.source==='BOOKING'?'meeting booking':'website enquiry')+'. Is now a good time to talk?',...(state?{initial_state_name:state}:{})},
     },
     user_config:{user_phone_number:call.phone},
-    webhook_config:{url:origin.replace(/\/$/,'')+'/api/callbacks/webhook?id='+encodeURIComponent(call.id)+'&token='+encodeURIComponent(token),metadata:{lead_id:call.leadId,callback_id:call.id}},
+    webhook_config:{url:origin.replace(/\/$/,'')+'/api/callbacks/webhook',metadata:{lead_id:call.leadId,callback_id:call.id,callback_token:token}},
   };
 }
 

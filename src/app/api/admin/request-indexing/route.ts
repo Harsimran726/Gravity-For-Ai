@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
-import { getAdminSession, verifySession, ADMIN_COOKIE_NAME, type AdminSession } from '@/lib/auth';
+import { getAdminSession, type AdminSession } from '@/lib/auth';
 
 interface GoogleServiceAccount {
   client_email: string;
@@ -43,27 +43,10 @@ function getGoogleCredentials(): GoogleServiceAccount | null {
 
 /**
  * Resolves current admin session.
- * Supports standard Next.js request cookies as well as Request header fallback for test runners.
+ * Always revalidates the account in the database; stale signed cookies cannot bypass revocation.
  */
-async function resolveAdminSession(request?: Request): Promise<AdminSession | null> {
-  try {
-    const session = await getAdminSession();
-    if (session) return session;
-  } catch {
-    // Next.js cookies() was invoked outside an active request context (e.g. standalone test execution)
-  }
-
-  if (request) {
-    const cookieHeader = request.headers.get('cookie') || request.headers.get('Cookie');
-    if (cookieHeader) {
-      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${ADMIN_COOKIE_NAME}=([^;]+)`));
-      if (match && match[1]) {
-        return verifySession(match[1]);
-      }
-    }
-  }
-
-  return null;
+async function resolveAdminSession(_request?: Request): Promise<AdminSession | null> {
+  return getAdminSession();
 }
 
 /**
@@ -190,11 +173,11 @@ export async function POST(request: Request) {
     try {
       accessToken = await getGoogleAccessToken(creds);
     } catch (authErr) {
-      console.error('[INDEXING API] Google Auth error:', authErr);
+      console.error('[INDEXING API] Google authentication failed');
       return NextResponse.json(
         {
           success: false,
-          error: `Google Service Account authentication failed: ${String(authErr instanceof Error ? authErr.message : authErr)}`,
+          error: 'Google Service Account authentication failed',
         },
         { status: 502 }
       );
@@ -217,7 +200,7 @@ export async function POST(request: Request) {
 
     if (!indexingRes.ok) {
       const errMsg = indexingData.error?.message || `Google Indexing API error (${indexingRes.status})`;
-      console.error('[INDEXING API] Google API error response:', indexingData);
+      console.error('[INDEXING API] Google request rejected:', indexingRes.status);
 
       let hint = '';
       if (indexingRes.status === 403) {
@@ -228,7 +211,6 @@ export async function POST(request: Request) {
         {
           success: false,
           error: `${errMsg}.${hint}`,
-          details: indexingData.error,
         },
         { status: indexingRes.status }
       );
@@ -244,10 +226,9 @@ export async function POST(request: Request) {
       url: targetUrl,
       type: 'URL_UPDATED',
       notifyTime,
-      data: indexingData,
     });
   } catch (err) {
-    console.error('[INDEXING API] Unexpected error:', err);
+    console.error('[INDEXING API] Request failed');
     return NextResponse.json(
       { error: 'Internal server error while processing indexing request' },
       { status: 500 }

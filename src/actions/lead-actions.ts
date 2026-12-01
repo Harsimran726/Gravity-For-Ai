@@ -100,9 +100,9 @@ export async function submitLeadAction(
         eventId: createdLeadId ? `lead-${createdLeadId}` : undefined,
         ...(isWebsiteCampaign ? {
           eventSourceUrl: 'https://gravityforai.com/lp/interior-websites',
-          clientUserAgent: (headers().get('user-agent') || '').slice(0,1000),
-          fbp: cookies().get('_fbp')?.value.slice(0,250),
-          fbc: cookies().get('_fbc')?.value.slice(0,500),
+          clientUserAgent: ((await headers()).get('user-agent') || '').slice(0,1000),
+          fbp: (await cookies()).get('_fbp')?.value.slice(0,250),
+          fbc: (await cookies()).get('_fbc')?.value.slice(0,500),
         } : {}),
         actionSource: isWebsiteCampaign ? 'website' : 'system_generated',
         eventSource: isWebsiteCampaign ? 'website' : 'crm',

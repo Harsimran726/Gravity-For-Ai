@@ -12,7 +12,7 @@ async function verifySessionCookie(cookieValue:string):Promise<{valid:boolean;ro
     if(!await crypto.subtle.verify('HMAC',key,sig,new TextEncoder().encode(payload)))return {valid:false};
     const data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(payload.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
     const age=Date.now()-Date.parse(data.loginTime);
-    return {valid:Number.isFinite(age)&&age>=0&&age<7*24*60*60*1000&&!!data.id&&['ADMIN','EDITOR','VIEWER'].includes(data.role),role:data.role};
+    return {valid:Number.isFinite(age)&&age>=0&&age<8*60*60*1000&&!!data.id&&['ADMIN','EDITOR','VIEWER'].includes(data.role),role:data.role};
   }catch{return {valid:false};}
 }
 
@@ -20,17 +20,12 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // 1. Allow /admin/accept-invite without auth (it's the invite acceptance page)
-  if (pathname.startsWith('/admin/accept-invite')) {
+  if (pathname === '/admin/accept-invite') {
     return NextResponse.next();
   }
 
   // 2. If already authenticated admin visits /admin/login, send straight to /admin
   if (pathname === '/admin/login') {
-    const sessionCookie = request.cookies.get(ADMIN_COOKIE_NAME);
-    if (sessionCookie) {
-      const { valid } = await verifySessionCookie(sessionCookie.value);
-      if (valid) return NextResponse.redirect(new URL('/admin', request.url));
-    }
     return NextResponse.next();
   }
 
@@ -41,7 +36,6 @@ export async function middleware(request: NextRequest) {
 
     if (!valid) {
       const loginUrl = new URL('/admin/login', request.url);
-      loginUrl.searchParams.set('redirect', pathname);
       const response = NextResponse.redirect(loginUrl);
       response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
       response.cookies.delete(ADMIN_COOKIE_NAME);

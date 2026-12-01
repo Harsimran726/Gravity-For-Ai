@@ -22,10 +22,10 @@ const faqs=[
  ['What does the 20-minute timer mean?','Your first visit starts a 20-minute ₹299 offer in this browser. After it expires, the workshop costs ₹999. Refreshing or reopening the page does not restart it. The price is locked when checkout opens.'],
 ];
 function Price({large=false}:{large?:boolean}){return <WorkshopPrice large={large}/>;}
-export default function Workshop(){
+export default async function Workshop(){
  const enabled=ready()&&Date.now()<Date.parse(workshop.closes),closed=Date.now()>=Date.parse(workshop.closes);
  const video=process.env.WORKSHOP_DEMO_VIDEO_URL;
- return <BookingWindow enabled={enabled} initialOffer={readBookingOffer(cookies().get(offerCookieName)?.value)} initialNow={Date.now()}><div className="ws ws-v2">
+ return <BookingWindow enabled={enabled} initialOffer={readBookingOffer((await cookies()).get(offerCookieName)?.value)} initialNow={Date.now()}><div className="ws ws-v2">
   <div className="ws-topline">IDEA TO APP <span>2 DAYS. YOUR FIRST LIVE APP.</span></div>
   <nav className="ws-nav ws-wrap" aria-label="Workshop navigation"><Link href="/" className="ws-brand">GRAVITY FOR AI<span> / LEARN BY BUILDING</span></Link><div><a href="#outcomes">The outcome</a><a href="#testimonials">Learner stories</a><BookingButton className="ws-nav-book">Join for <WorkshopAmount/></BookingButton></div></nav>
   <header className="ws-new-hero"><div className="ws-wrap ws-hero-layout">

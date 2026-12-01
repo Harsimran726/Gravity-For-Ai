@@ -33,8 +33,8 @@ const NAV_ITEMS = [
   { label: 'Testimonials', href: '/admin/testimonials', icon: MessageSquare },
   { label: 'Team Members', href: '/admin/team', icon: UsersRound, adminOnly: true },
   { label: 'Email Outreach', href: '/admin/outreach', icon: Mail, adminOnly: true },
-  { label: 'Site Settings', href: '/admin/settings', icon: Settings },
-  { label: 'Security & Audit', href: '/admin/audit-log', icon: ShieldAlert },
+  { label: 'Site Settings', href: '/admin/settings', icon: Settings, adminOnly: true },
+  { label: 'Security & Audit', href: '/admin/audit-log', icon: ShieldAlert, adminOnly: true },
 ];
 
 
@@ -50,7 +50,8 @@ export function AdminShell({ children, session }: { children: React.ReactNode; s
     );
   }
 
-  const isAdmin = !session || session.role === 'ADMIN';
+  if (!session) return <>{children}</>;
+  const isAdmin = session.role === 'ADMIN';
   const initials = session?.name
     ? session.name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()
     : 'HS';

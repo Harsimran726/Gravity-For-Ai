@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-access';
 import * as React from 'react';
 import { prisma } from '@/lib/prisma';
 import AdminBookingsClient from './bookings-client';
@@ -7,6 +8,7 @@ import { getBookingSettingsAction } from '@/actions/settings-actions';
 export const dynamic = 'force-dynamic';
 
 export default async function AdminBookingsPage() {
+  await requireAdminPage(['ADMIN', 'EDITOR', 'VIEWER']);
   let bookings: Array<{
     id: string;
     name: string;

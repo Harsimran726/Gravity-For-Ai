@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-access';
 import {notFound,redirect} from 'next/navigation';
 import {getAdminSession} from '@/lib/auth';
 import {prisma} from '@/lib/prisma';
@@ -7,7 +8,9 @@ import {nextSequenceStep} from '@/lib/outreach-sequence';
 import {CampaignDetailClient} from './campaign-client';
 export const maxDuration=120;
 export const dynamic='force-dynamic';
-export default async function Page({params}:{params:{id:string}}){
+export default async function Page({ params: requestParams }: { params: Promise<{id:string}> }) {
+  const params = await requestParams;
+  await requireAdminPage(['ADMIN']);
  const s=await getAdminSession();if(!s)redirect('/admin/login');if(s.role!=='ADMIN')redirect('/admin');
  const c=await prisma.outreachCampaign.findUnique({where:{id:params.id},include:{prospects:{include:{messages:true},orderBy:{createdAt:'asc'}}}});if(!c)notFound();
  const now=new Date();
